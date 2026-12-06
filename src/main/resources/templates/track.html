@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Complaint</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Community Reporting App</h1>
+        <p>Track your complaint privately.</p>
+    </header>
+
+    <main>
+
+        <h2>Track Your Complaint</h2>
+
+        <p>Enter the tracking code you received when
+           submitting your complaint.</p>
+
+        <form th:action="@{/track/status}" method="post">
+
+            <label for="trackingCode">Tracking Code</label>
+
+            <input type="text"
+                   id="trackingCode"
+                   name="trackingCode"
+                   maxlength="36"
+                   placeholder="Enter your private tracking code"
+                   required>
+
+            <button type="submit">Check Status</button>
+
+        </form>
+
+        <div th:if="${status != null}">
+
+            <h3>Current Complaint Status</h3>
+
+            <p th:text="${status}"></p>
+
+        </div>
+
+        <p th:if="${error != null}"
+           th:text="${error}"
+           style="color: red;">
+        </p>
+
+        <a href="/">Return to Homepage</a>
+
+    </main>
+
+    <footer>
+        <p>Privacy-First Community Reporting</p>
+    </footer>
+
+</body>
+</html>

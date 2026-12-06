@@ -16,3 +16,18 @@ CREATE TABLE IF NOT EXISTS complaint_renewals
     FOREIGN KEY (complaint_id) REFERENCES complaints(id)
     ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS complaint_tracking
+(
+    complaint_id INTEGER PRIMARY KEY,
+    tracking_code TEXT NOT NULL UNIQUE,
+    email TEXT,
+    FOREIGN KEY (complaint_id) REFERENCES complaints(id)
+    ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS admins
+(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'ADMIN'
+);

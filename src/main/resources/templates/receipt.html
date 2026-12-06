@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint Submitted</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Community Reporting App</h1>
+    </header>
+
+    <main>
+
+        <h2>Complaint Submitted Successfully!</h2>
+
+        <p>Thank you for helping improve your community.</p>
+
+        <p>Your complaint has been received and is awaiting review.</p>
+
+        <h3>Complaint ID</h3>
+        <p th:text="${receipt.complaintId}"></p>
+
+        <h3>Current Status</h3>
+        <p th:text="${receipt.status}"></p>
+
+        <h3>Your Private Tracking Code</h3>
+
+        <input type="text"
+               id="trackingCode"
+               th:value="${receipt.trackingCode}"
+               readonly>
+
+        <button type="button" onclick="copyCode()">
+            Copy Tracking Code
+        </button>
+
+        <p>Please save this code somewhere safe.
+           You will need it to track your complaint.</p>
+
+        <a href="/">Submit Another Complaint</a>
+        <a href="/track">Track Your Complaint</a>
+
+    </main>
+
+    <footer>
+        <p>Privacy-First Community Reporting</p>
+    </footer>
+
+    <script>
+        async function copyCode()
+        {
+            const code =
+                document.getElementById("trackingCode");
+
+            try
+            {
+                await navigator.clipboard.writeText(code.value);
+                alert("Tracking code copied!");
+            }
+            catch (error)
+            {
+                code.select();
+                alert("Please copy the selected code manually.");
+            }
+        }
+    </script>
+
+</body>
+</html>

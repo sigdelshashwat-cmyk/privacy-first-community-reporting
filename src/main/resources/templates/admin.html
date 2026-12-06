@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Administrator Dashboard</h1>
+        <p>Community Complaint Management System</p>
+    </header>
+
+    <main class="admin-main">
+
+        <h2>Complaint Overview</h2>
+
+        <div class="dashboard-summary">
+
+            <div class="summary-card">
+                <h3>Total Complaints</h3>
+                <h2 th:text="${total}"></h2>
+            </div>
+
+            <div class="summary-card pending">
+                <h3>Pending</h3>
+                <h2 th:text="${pending}"></h2>
+            </div>
+
+            <div class="summary-card progress">
+                <h3>In Progress</h3>
+                <h2 th:text="${inProgress}"></h2>
+            </div>
+
+            <div class="summary-card resolved">
+                <h3>Resolved</h3>
+                <h2 th:text="${resolved}"></h2>
+            </div>
+
+        </div>
+
+        <h2>All Complaints</h2>
+
+        <p th:if="${#lists.isEmpty(complaints)}">
+            No complaints have been submitted.
+        </p>
+
+        <div class="complaint-card"
+             th:each="complaint : ${complaints}">
+
+            <h3>
+                Complaint #<span th:text="${complaint.id}"></span>
+            </h3>
+
+            <p>
+                <strong>Category:</strong>
+                <span th:text="${complaint.category}"></span>
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                <span th:text="${complaint.location}"></span>
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                <span th:text="${complaint.description}"></span>
+            </p>
+
+            <p>
+                <strong>Submitted:</strong>
+                <span th:text="${complaint.createdAt}"></span>
+            </p>
+
+            <p>
+                <strong>Current Status:</strong>
+                <span th:text="${complaint.status}"></span>
+            </p>
+
+            <form th:action="@{/admin/complaints/{id}/status(id=${complaint.id})}"
+                  method="post">
+
+                <label>Update Status</label>
+
+                <select name="status">
+
+                    <option value="PENDING"
+                        th:selected="${complaint.status == 'PENDING'}">
+                        Pending
+                    </option>
+
+                    <option value="IN_PROGRESS"
+                        th:selected="${complaint.status == 'IN_PROGRESS'}">
+                        In Progress
+                    </option>
+
+                    <option value="RESOLVED"
+                        th:selected="${complaint.status == 'RESOLVED'}">
+                        Resolved
+                    </option>
+
+                </select>
+
+                <button type="submit">Update Status</button>
+
+            </form>
+
+        </div>
+
+        <a href="/">Return to Homepage</a>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+
+    </main>
+
+    <footer>
+        <p>Privacy-First Community Reporting</p>
+    </footer>
+
+</body>
+</html>

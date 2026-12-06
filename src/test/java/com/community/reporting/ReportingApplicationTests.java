@@ -4,7 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:sqlite::memory:"
+    "spring.datasource.url=jdbc:sqlite::memory:",
+    "app.admin.password=TestPassword123"
 })
 class ReportingApplicationTests
 {

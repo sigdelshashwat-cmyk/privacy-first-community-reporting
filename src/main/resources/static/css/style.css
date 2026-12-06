@@ -1,0 +1,259 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    margin: 0;
+    color: #263238;
+}
+
+header {
+    background-color: #17365d;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+    color: #17365d;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    background-color: #17365d;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background-color: #24558a;
+}
+
+a {
+    display: inline-block;
+    margin-top: 25px;
+    margin-right: 20px;
+    color: #17365d;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666666;
+}
+
+@media (max-width: 800px) {
+    main {
+        margin: 20px 15px;
+        padding: 20px;
+    }
+}
+/* Administrator Dashboard */
+
+.admin-main {
+    max-width: 1100px;
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background-color: #f4f6f8;
+    border-left: 5px solid #17365d;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.summary-card h3 {
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.summary-card h2 {
+    font-size: 32px;
+    margin-bottom: 0;
+}
+
+.pending {
+    border-left-color: #e69b00;
+}
+
+.progress {
+    border-left-color: #2563eb;
+}
+
+.resolved {
+    border-left-color: #16a34a;
+}
+
+.complaint-card {
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.complaint-card h3 {
+    color: #17365d;
+    margin-top: 0;
+}
+/* Administrator Login Page */
+
+.login-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #e8eef5, #c9d8e8);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+}
+
+.login-header {
+    background: linear-gradient(135deg, #17365d, #24558a);
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.login-header h1 {
+    font-size: 25px;
+    margin: 15px 0 8px;
+}
+
+.login-header p {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.login-content {
+    padding: 30px;
+}
+
+.login-content h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.login-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #777777;
+}
+
+.login-content input:focus {
+    outline: 2px solid #24558a;
+    border-color: #24558a;
+}
+
+.password-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.password-toggle input {
+    width: auto;
+}
+
+.password-toggle label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.login-notice {
+    text-align: center;
+    font-size: 13px;
+    color: #777777;
+    margin-top: 20px;
+}
+
+.login-back {
+    text-align: center;
+    border-top: 1px solid #eeeeee;
+    margin-top: 20px;
+}
+
+.login-back a {
+    font-size: 14px;
+    margin-right: 0;
+}
+
+.login-footer {
+    text-align: center;
+    padding: 18px;
+    background-color: #f4f6f8;
+    color: #666666;
+    font-size: 12px;
+}
+
+.login-error {
+    background-color: #fff0f0;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 5px;
+    font-size: 14px;
+}

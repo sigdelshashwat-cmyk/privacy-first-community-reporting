@@ -20,6 +20,7 @@ class ComplaintControllerTest
     Path tempDir;
 
     private MockMvc mockMvc;
+    private ComplaintService service;
 
     @BeforeEach
     void setUp()
@@ -46,8 +47,7 @@ class ComplaintControllerTest
         ComplaintRepository repository =
             new ComplaintRepository(jdbcTemplate);
 
-        ComplaintService service =
-            new ComplaintService(repository);
+        service = new ComplaintService(repository);
 
         mockMvc = MockMvcBuilders.standaloneSetup(
             new ComplaintController(service)
@@ -70,11 +70,12 @@ class ComplaintControllerTest
             .param("location", "Main Street")
             .param("description", "Large pothole"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.category").value("Pothole"))
+            .andExpect(jsonPath("$.complaintId").value(1))
+            .andExpect(jsonPath("$.trackingCode").isNotEmpty())
             .andExpect(jsonPath("$.status").value("PENDING"));
     }
-        @Test
+
+    @Test
     void testUpdateStatus() throws Exception
     {
         mockMvc.perform(post("/complaints")
@@ -106,5 +107,129 @@ class ComplaintControllerTest
         mockMvc.perform(patch("/complaints/999/status")
             .param("status", "RESOLVED"))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testEmptyCategory() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "")
+            .param("location", "Main Street")
+            .param("description", "Damaged road"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testEmptyLocation() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "")
+            .param("description", "Damaged road"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testEmptyDescription() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", ""))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testExcessiveDescriptionLength() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "A".repeat(1001)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testDuplicateComplaint() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Damaged road"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Damaged road"))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/complaints"))
+            .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void testCaseInsensitiveDuplicate() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Damaged road"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(post("/complaints")
+            .param("category", "POTHOLE")
+            .param("location", "MAIN STREET")
+            .param("description", "DAMAGED ROAD"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testHoneypotSpamPrevention() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Damaged road")
+            .param("website", "spam-example.com"))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/complaints"))
+            .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void testTrackComplaint() throws Exception
+    {
+        ComplaintReceipt receipt = service.submitTrackedComplaint(
+            "Pothole",
+            "Main Street",
+            "Damaged road",
+            null
+        );
+
+        mockMvc.perform(post("/track")
+            .param("trackingCode", receipt.trackingCode()))
+            .andExpect(status().isOk())
+            .andExpect(content().string("PENDING"));
+    }
+
+    @Test
+    void testInvalidTrackingCode() throws Exception
+    {
+        mockMvc.perform(post("/track")
+            .param("trackingCode", "invalid-code"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testInvalidEmail() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Damaged road")
+            .param("email", "invalid-email"))
+            .andExpect(status().isBadRequest());
     }
 }

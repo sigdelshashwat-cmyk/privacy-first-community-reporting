@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Reporting App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Community Reporting App</h1>
+        <p>Report local issues while protecting your privacy.</p>
+    </header>
+
+    <main>
+
+        <h2>Report a Community Issue</h2>
+
+        <p th:if="${error != null}"
+           th:text="${error}"
+           style="color: red;">
+        </p>
+
+        <form th:action="@{/report}" method="post">
+
+            <label for="category">Category</label>
+
+            <select id="category" name="category"
+                    onchange="showOtherCategory()" required>
+
+                <option value="">Select a category</option>
+                <option value="Pothole">Pothole</option>
+                <option value="Streetlight">Broken Streetlight</option>
+                <option value="Garbage">Garbage</option>
+                <option value="Water Leakage">Water Leakage</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+            <div id="otherCategoryBox" hidden>
+
+                <label for="otherCategory">
+                    Please specify the issue
+                </label>
+
+                <input type="text"
+                       id="otherCategory"
+                       name="otherCategory"
+                       maxlength="50"
+                       placeholder="Enter issue category"
+                       disabled>
+
+            </div>
+
+            <label for="location">Location</label>
+
+            <input type="text"
+                   id="location"
+                   name="location"
+                   maxlength="200"
+                   required>
+
+            <label for="description">Description</label>
+
+            <textarea id="description"
+                      name="description"
+                      maxlength="1000"
+                      required></textarea>
+
+            <label for="email">Email (Optional)</label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   maxlength="254">
+
+            <p>Email is only used for status notifications.</p>
+
+            <div hidden>
+                <input type="text"
+                       name="website"
+                       tabindex="-1"
+                       autocomplete="off">
+            </div>
+
+            <button type="submit">Submit Complaint</button>
+
+        </form>
+
+        <a href="/track">Track Your Complaint</a>
+        <a href="/admin">Administrator Login</a>
+
+    </main>
+
+    <footer>
+        <p>Privacy-First Community Reporting</p>
+    </footer>
+
+    <script>
+        function showOtherCategory()
+        {
+            const category = document.getElementById("category");
+            const otherBox = document.getElementById("otherCategoryBox");
+            const otherInput = document.getElementById("otherCategory");
+
+            if (category.value === "Other")
+            {
+                otherBox.hidden = false;
+                otherInput.disabled = false;
+                otherInput.required = true;
+            }
+            else
+            {
+                otherBox.hidden = true;
+                otherInput.disabled = true;
+                otherInput.required = false;
+                otherInput.value = "";
+            }
+        }
+
+        showOtherCategory();
+    </script>
+
+</body>
+</html>

@@ -56,8 +56,7 @@ public class ComplaintRepository
             )
         );
     }
-    public boolean updateStatus(Long id, String status,
-                            LocalDateTime resolvedAt)
+    public boolean updateStatus(Long id, String status,LocalDateTime resolvedAt)
 {
    String sql = """
     UPDATE complaints
@@ -118,5 +117,74 @@ public class ComplaintRepository
             now.toString(),
             cutoff.toString()
         );
+    }
+        public boolean existsDuplicate(String category, String location, String description)
+    {
+        String sql = """
+            SELECT COUNT(*)
+            FROM complaints
+            WHERE LOWER(category) = LOWER(?)
+            AND LOWER(location) = LOWER(?)
+            AND LOWER(description) = LOWER(?)
+            AND status IN ('PENDING', 'IN_PROGRESS')
+            """;
+
+        Integer count = jdbcTemplate.queryForObject(
+            sql,
+            Integer.class,
+            category,
+            location,
+            description
+        );
+
+        return count != null && count > 0;
+    }
+        public void saveTrackingInformation(
+        Long complaintId, String trackingCode, String email)
+    {
+        String sql = """
+            INSERT INTO complaint_tracking
+            (complaint_id, tracking_code, email)
+            VALUES (?, ?, ?)
+            """;
+
+        jdbcTemplate.update(
+            sql, complaintId, trackingCode, email
+        );
+    }
+
+    public String findStatusByTrackingCode(String trackingCode)
+    {
+        String sql = """
+            SELECT c.status
+            FROM complaints c
+            JOIN complaint_tracking t
+            ON c.id = t.complaint_id
+            WHERE t.tracking_code = ?
+            """;
+
+        List<String> results = jdbcTemplate.query(
+            sql,
+            (rs, rowNum) -> rs.getString("status"),
+            trackingCode
+        );
+
+        return results.isEmpty() ? null : results.get(0);
+    }
+        public String findEmailByComplaintId(Long complaintId)
+    {
+        String sql = """
+            SELECT email
+            FROM complaint_tracking
+            WHERE complaint_id = ?
+            """;
+
+        List<String> results = jdbcTemplate.query(
+            sql,
+            (rs, rowNum) -> rs.getString("email"),
+            complaintId
+        );
+
+        return results.isEmpty() ? null : results.get(0);
     }
 }

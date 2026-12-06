@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Login</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="login-body">
+
+    <div class="login-container">
+
+        <div class="login-header">
+
+            <svg width="48" height="48" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.5">
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                <path d="m9 12 2 2 4-4"/>
+            </svg>
+
+            <h1>Community Reporting</h1>
+
+            <p>Privacy-First Community Management</p>
+
+        </div>
+
+        <div class="login-content">
+
+            <h2>Administrator Login</h2>
+
+            <p class="login-subtitle">
+                Sign in to manage community complaints.
+            </p>
+
+            <p class="login-error" th:if="${param.error}">
+                Invalid username or password.
+            </p>
+
+            <form th:action="@{/login}" method="post">
+
+                <label for="username">Username</label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Enter your username"
+                       autocomplete="username"
+                       required>
+
+                <label for="password">Password</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
+
+                <div class="password-toggle">
+                    <input type="checkbox"
+                           id="showPassword"
+                           onchange="togglePassword()">
+
+                    <label for="showPassword">
+                        Show password
+                    </label>
+                </div>
+
+                <button type="submit">
+                    Secure Sign In
+                </button>
+
+            </form>
+
+            <p class="login-notice">
+                Authorized personnel only
+            </p>
+
+            <div class="login-back">
+                <a href="/">&#8592; Return to Homepage</a>
+            </div>
+
+        </div>
+
+        <div class="login-footer">
+            Privacy-First Community Reporting
+        </div>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const password = document.getElementById("password");
+
+            password.type =
+                password.type === "password" ? "text" : "password";
+        }
+    </script>
+
+</body>
+</html>
