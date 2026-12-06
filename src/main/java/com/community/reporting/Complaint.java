@@ -22,6 +22,19 @@ public class Complaint
         this.createdAt = LocalDateTime.now();
         this.resolvedAt = null;
     }
+    public Complaint(Long id, String category,
+                 String location, String description,
+                 String status, LocalDateTime createdAt,
+                 LocalDateTime resolvedAt)
+    {
+    this.id = id;
+    this.category = category;
+    this.location = location;
+    this.description = description;
+    this.status = status;
+    this.createdAt = createdAt;
+    this.resolvedAt = resolvedAt;
+    }
 
     // Getters
     public Long getId()

@@ -1,14 +1,17 @@
 package com.community.reporting;
 
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ComplaintService
 {
-    private final List<Complaint> complaints = new ArrayList<>();
-    private long nextId = 1;
+    private final ComplaintRepository complaintRepository;
+
+    public ComplaintService(ComplaintRepository complaintRepository)
+    {
+        this.complaintRepository = complaintRepository;
+    }
 
     public Complaint submitComplaint(String category,
                                      String location,
@@ -18,16 +21,13 @@ public class ComplaintService
             category, location, description
         );
 
-        complaint.setId(nextId);
-        nextId++;
-
-        complaints.add(complaint);
+        complaintRepository.save(complaint);
 
         return complaint;
     }
 
     public List<Complaint> getAllComplaints()
     {
-        return new ArrayList<>(complaints);
+        return complaintRepository.findAll();
     }
 }
