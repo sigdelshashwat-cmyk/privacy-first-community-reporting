@@ -74,4 +74,37 @@ class ComplaintControllerTest
             .andExpect(jsonPath("$.category").value("Pothole"))
             .andExpect(jsonPath("$.status").value("PENDING"));
     }
+        @Test
+    void testUpdateStatus() throws Exception
+    {
+        mockMvc.perform(post("/complaints")
+            .param("category", "Pothole")
+            .param("location", "Main Street")
+            .param("description", "Large pothole"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/complaints/1/status")
+            .param("status", "RESOLVED"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get("/complaints"))
+            .andExpect(jsonPath("$[0].status").value("RESOLVED"))
+            .andExpect(jsonPath("$[0].resolvedAt").isNotEmpty());
+    }
+
+    @Test
+    void testInvalidStatus() throws Exception
+    {
+        mockMvc.perform(patch("/complaints/1/status")
+            .param("status", "INVALID"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testComplaintNotFound() throws Exception
+    {
+        mockMvc.perform(patch("/complaints/999/status")
+            .param("status", "RESOLVED"))
+            .andExpect(status().isNotFound());
+    }
 }

@@ -73,4 +73,29 @@ class ComplaintServiceTest
         assertEquals(2L, second.getId());
         assertEquals(2, service.getAllComplaints().size());
     }
+        @Test
+    void testResolutionDatePreserved()
+    {
+        Complaint complaint = service.submitComplaint(
+            "Pothole", "Main Street", "Damaged road"
+        );
+
+        service.updateComplaintStatus(
+            complaint.getId(), "RESOLVED"
+        );
+
+        var firstResolutionDate = service.getAllComplaints()
+            .get(0).getResolvedAt();
+
+        assertNotNull(firstResolutionDate);
+
+        service.updateComplaintStatus(
+            complaint.getId(), "RESOLVED"
+        );
+
+        var secondResolutionDate = service.getAllComplaints()
+            .get(0).getResolvedAt();
+
+        assertEquals(firstResolutionDate, secondResolutionDate);
+    }
 }
