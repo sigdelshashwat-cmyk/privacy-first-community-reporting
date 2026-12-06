@@ -1,127 +1,194 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Community Reporting App</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <header>
-        <h1>Community Reporting App</h1>
-        <p>Report local issues while protecting your privacy.</p>
-    </header>
+<header>
+    <h1>Community Reporting App</h1>
+    <p>Report local issues while protecting your privacy.</p>
+</header>
 
-    <main>
+<main>
 
-        <h2>Report a Community Issue</h2>
+    <h2>Report a Community Issue</h2>
 
-        <p th:if="${error != null}"
-           th:text="${error}"
-           style="color: red;">
-        </p>
+    <p th:if="${error != null}"
+       th:text="${error}"
+       style="color: red;">
+    </p>
 
-        <form th:action="@{/report}" method="post">
+    <form th:action="@{/report}"
+          method="post"
+          enctype="multipart/form-data"
+          onsubmit="return validatePhotos()">
 
-            <label for="category">Category</label>
+        <label for="category">Category</label>
 
-            <select id="category" name="category"
-                    onchange="showOtherCategory()" required>
+        <select id="category"
+                name="category"
+                onchange="showOtherCategory()"
+                required>
 
-                <option value="">Select a category</option>
-                <option value="Pothole">Pothole</option>
-                <option value="Streetlight">Broken Streetlight</option>
-                <option value="Garbage">Garbage</option>
-                <option value="Water Leakage">Water Leakage</option>
-                <option value="Other">Other</option>
+            <option value="">Select a category</option>
+            <option value="Pothole">Pothole</option>
+            <option value="Streetlight">Broken Streetlight</option>
+            <option value="Garbage">Garbage</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Other">Other</option>
 
-            </select>
+        </select>
 
-            <div id="otherCategoryBox" hidden>
+        <div id="otherCategoryBox" hidden>
 
-                <label for="otherCategory">
-                    Please specify the issue
-                </label>
-
-                <input type="text"
-                       id="otherCategory"
-                       name="otherCategory"
-                       maxlength="50"
-                       placeholder="Enter issue category"
-                       disabled>
-
-            </div>
-
-            <label for="location">Location</label>
+            <label for="otherCategory">
+                Please specify the issue
+            </label>
 
             <input type="text"
-                   id="location"
-                   name="location"
-                   maxlength="200"
-                   required>
+                   id="otherCategory"
+                   name="otherCategory"
+                   maxlength="50"
+                   disabled>
 
-            <label for="description">Description</label>
+        </div>
 
-            <textarea id="description"
-                      name="description"
-                      maxlength="1000"
-                      required></textarea>
+        <label for="location">Location</label>
 
-            <label for="email">Email (Optional)</label>
+        <input type="text"
+               id="location"
+               name="location"
+               maxlength="200"
+               required>
 
-            <input type="email"
-                   id="email"
-                   name="email"
-                   maxlength="254">
+        <label for="description">Description</label>
 
-            <p>Email is only used for status notifications.</p>
+        <textarea id="description"
+                  name="description"
+                  maxlength="1000"
+                  required></textarea>
 
-            <div hidden>
-                <input type="text"
-                       name="website"
-                       tabindex="-1"
-                       autocomplete="off">
-            </div>
+        <label for="photos">Upload Photos (Optional)</label>
 
-            <button type="submit">Submit Complaint</button>
+        <input type="file"
+               id="photos"
+               name="photos"
+               accept="image/jpeg,image/png"
+               multiple
+               onchange="validatePhotos()">
 
-        </form>
+        <p style="font-size: 14px; color: #666;">
+            Upload up to five JPEG or PNG photos.
+            Maximum 5 MB per photo.
+        </p>
 
-        <a href="/track">Track Your Complaint</a>
-        <a href="/admin">Administrator Login</a>
+        <p style="font-size: 14px; color: #666;">
+            Embedded photo metadata is removed before storage.
+            Please avoid including faces, licence plates
+            or other identifying information.
+        </p>
 
-    </main>
+        <p id="photoError" style="color: red;"></p>
 
-    <footer>
-        <p>Privacy-First Community Reporting</p>
-    </footer>
+        <label for="email">Email (Optional)</label>
 
-    <script>
-        function showOtherCategory()
+        <input type="email"
+               id="email"
+               name="email"
+               maxlength="254">
+
+        <p>Email is only used for status notifications.</p>
+
+        <div hidden>
+            <input type="text"
+                   name="website"
+                   tabindex="-1"
+                   autocomplete="off">
+        </div>
+
+        <button type="submit">Submit Complaint</button>
+
+    </form>
+
+    <a href="/track">Track Your Complaint</a>
+    <a href="/admin">Administrator Login</a>
+
+</main>
+
+<footer>
+    <p>Privacy-First Community Reporting</p>
+</footer>
+
+<script>
+
+    function showOtherCategory()
+    {
+        const category = document.getElementById("category");
+        const otherBox = document.getElementById("otherCategoryBox");
+        const otherInput = document.getElementById("otherCategory");
+
+        if (category.value === "Other")
         {
-            const category = document.getElementById("category");
-            const otherBox = document.getElementById("otherCategoryBox");
-            const otherInput = document.getElementById("otherCategory");
+            otherBox.hidden = false;
+            otherInput.disabled = false;
+            otherInput.required = true;
+        }
+        else
+        {
+            otherBox.hidden = true;
+            otherInput.disabled = true;
+            otherInput.required = false;
+            otherInput.value = "";
+        }
+    }
 
-            if (category.value === "Other")
+    function validatePhotos()
+    {
+        const files = document.getElementById("photos").files;
+        const error = document.getElementById("photoError");
+
+        error.textContent = "";
+
+        if (files.length > 5)
+        {
+            error.textContent = "Maximum five photos allowed.";
+            return false;
+        }
+
+        for (const file of files)
+        {
+            if (file.size > 5 * 1024 * 1024)
             {
-                otherBox.hidden = false;
-                otherInput.disabled = false;
-                otherInput.required = true;
+                error.textContent =
+                    "Each photo must be no larger than 5 MB.";
+
+                return false;
             }
-            else
+
+            if (file.type !== "image/jpeg" &&
+                file.type !== "image/png")
             {
-                otherBox.hidden = true;
-                otherInput.disabled = true;
-                otherInput.required = false;
-                otherInput.value = "";
+                error.textContent =
+                    "Only JPEG and PNG photos are allowed.";
+
+                return false;
             }
         }
 
-        showOtherCategory();
-    </script>
+        return true;
+    }
+
+    showOtherCategory();
+
+</script>
 
 </body>
 </html>

@@ -80,6 +80,32 @@
                 <span th:text="${complaint.status}"></span>
             </p>
 
+            <!-- Attached photographs -->
+
+            <div class="complaint-photos"
+                 th:if="${!complaintPhotos.get(complaint.id).isEmpty()}">
+
+                <h3>Attached Photos</h3>
+
+                <div class="photo-gallery">
+
+                    <a th:each="photoId : ${complaintPhotos.get(complaint.id)}"
+                       th:href="@{/admin/photos/{id}(id=${photoId})}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <img th:src="@{/admin/photos/{id}(id=${photoId})}"
+                             alt="Complaint photograph"
+                             loading="lazy">
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Update complaint status -->
+
             <form th:action="@{/admin/complaints/{id}/status(id=${complaint.id})}"
                   method="post">
 

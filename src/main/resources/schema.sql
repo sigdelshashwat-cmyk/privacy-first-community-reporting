@@ -31,3 +31,14 @@ CREATE TABLE IF NOT EXISTS admins
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'ADMIN'
 );
+CREATE TABLE IF NOT EXISTS photos
+(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    complaint_id INTEGER NOT NULL,
+    image_data BLOB NOT NULL,
+    content_type TEXT NOT NULL,
+
+    FOREIGN KEY (complaint_id)
+    REFERENCES complaints(id)
+    ON DELETE CASCADE
+);
