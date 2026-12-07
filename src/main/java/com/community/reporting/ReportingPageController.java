@@ -12,13 +12,19 @@ public class ReportingPageController
 {
     private final ComplaintController complaintController;
     private final ComplaintSubmissionService submissionService;
+    private final ComplaintMessageService messageService;
+    private final EmailService emailService;
 
     public ReportingPageController(
         ComplaintController complaintController,
-        ComplaintSubmissionService submissionService)
+        ComplaintSubmissionService submissionService,
+        ComplaintMessageService messageService,
+        EmailService emailService)
     {
         this.complaintController = complaintController;
         this.submissionService = submissionService;
+        this.messageService = messageService;
+        this.emailService = emailService;
     }
 
     @PostMapping("/report")
@@ -64,6 +70,14 @@ public class ReportingPageController
                     photos
                 );
 
+            if (email != null && !email.isBlank())
+            {
+                emailService.sendComplaintConfirmation(
+                    email.trim(),
+                    receipt.trackingCode()
+                );
+            }
+
             model.addAttribute("receipt", receipt);
 
             return "receipt";
@@ -93,16 +107,30 @@ public class ReportingPageController
     {
         response.setHeader("Cache-Control", "no-store");
 
-        var result =
-            complaintController.trackComplaint(trackingCode);
+        try
+        {
+            String code = trackingCode.trim();
 
-        if (result.getStatusCode().is2xxSuccessful())
-        {
-            model.addAttribute("status", result.getBody());
+            var result =
+                complaintController.trackComplaint(code);
+
+            if (result.getStatusCode().is2xxSuccessful())
+            {
+                int messageCount =
+                    messageService.countAdminMessages(code);
+
+                model.addAttribute("status", result.getBody());
+                model.addAttribute("messageCount", messageCount);
+                model.addAttribute("trackingCode", code);
+            }
+            else
+            {
+                model.addAttribute("error", result.getBody());
+            }
         }
-        else
+        catch (IllegalArgumentException e)
         {
-            model.addAttribute("error", result.getBody());
+            model.addAttribute("error", e.getMessage());
         }
 
         return "track";

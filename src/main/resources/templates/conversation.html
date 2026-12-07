@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint Conversation</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Complaint Conversation</h1>
+        <p>Communicate privately with the administration</p>
+    </header>
+
+    <main>
+
+        <h2>Your Complaint</h2>
+
+        <p>
+            <strong>Current Status:</strong>
+            <span th:text="${status}"></span>
+        </p>
+
+        <p th:if="${messageSuccess != null}"
+           th:text="${messageSuccess}"
+           role="status"
+           style="color: green;">
+        </p>
+
+        <p th:if="${messageError != null}"
+           th:text="${messageError}"
+           role="alert"
+           style="color: red;">
+        </p>
+
+        <div class="complaint-conversation">
+
+            <h3>Conversation History</h3>
+
+            <p th:if="${#lists.isEmpty(messages)}">
+                No messages yet.
+            </p>
+
+            <div class="conversation-messages">
+
+                <div th:each="msg : ${messages}"
+                     class="conversation-message"
+                     th:classappend="${msg.sender == 'ADMIN' ? 'admin-message' : 'resident-message'}">
+
+                    <strong th:text="${msg.sender == 'ADMIN' ? 'Administrator' : 'You'}">
+                    </strong>
+
+                    <p th:text="${msg.message}"></p>
+
+                    <small th:text="${msg.createdAt}"></small>
+
+                </div>
+
+            </div>
+
+            <form th:action="@{/track/messages}"
+                  method="post">
+
+                <input type="hidden"
+                       name="trackingCode"
+                       th:value="${trackingCode}">
+
+                <label for="message">Your Message</label>
+
+                <textarea id="message"
+                          name="message"
+                          rows="4"
+                          maxlength="1000"
+                          placeholder="Provide additional information..."
+                          required></textarea>
+
+                <p>
+                    Please avoid including your name,
+                    phone number or other unnecessary
+                    personal information.
+                </p>
+
+                <button type="submit">Send Message</button>
+
+            </form>
+
+        </div>
+
+        <a href="/track">Return to Tracking Page</a>
+
+        <a href="/">Return to Homepage</a>
+
+    </main>
+
+    <footer>
+        <p>Privacy-First Community Reporting</p>
+    </footer>
+
+</body>
+</html>

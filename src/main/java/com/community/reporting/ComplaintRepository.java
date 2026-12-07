@@ -187,4 +187,20 @@ public class ComplaintRepository
 
         return results.isEmpty() ? null : results.get(0);
     }
+    public Long findComplaintIdByTrackingCode(String trackingCode)
+{
+    String sql = """
+        SELECT complaint_id
+        FROM complaint_tracking
+        WHERE tracking_code = ?
+        """;
+
+    List<Long> results = jdbcTemplate.query(
+        sql,
+        (rs, rowNum) -> rs.getLong("complaint_id"),
+        trackingCode
+    );
+
+    return results.isEmpty() ? null : results.get(0);
+}
 }

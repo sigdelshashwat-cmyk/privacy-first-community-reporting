@@ -62,4 +62,98 @@ public class EmailService
             return false;
         }
     }
+    public boolean sendNewMessageNotification(String email)
+{
+    if (email == null || email.isBlank())
+    {
+        return false;
+    }
+
+    JavaMailSender sender = mailSender.getIfAvailable();
+
+    if (sender == null || senderEmail.isBlank())
+    {
+        return false;
+    }
+
+    try
+    {
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(senderEmail);
+        message.setTo(email);
+
+        message.setSubject("New Community Complaint Message");
+
+        message.setText(
+            "Hello,\n\n" +
+            "The administration has sent you a message " +
+            "regarding your complaint.\n\n" +
+            "Please use your private tracking code on " +
+            "our website to view the conversation " +
+            "and respond.\n\n" +
+            "Thank you,\n" +
+            "Community Reporting Team"
+        );
+
+        sender.send(message);
+
+        return true;
+    }
+    catch (MailException e)
+    {
+        System.err.println("Message notification failed.");
+
+        return false;
+    }
+}
+public boolean sendComplaintConfirmation(
+    String email,
+    String trackingCode)
+{
+    if (email == null || email.isBlank())
+    {
+        return false;
+    }
+
+    JavaMailSender sender = mailSender.getIfAvailable();
+
+    if (sender == null || senderEmail.isBlank())
+    {
+        return false;
+    }
+
+    try
+    {
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(senderEmail);
+        message.setTo(email);
+
+        message.setSubject("Complaint Submission Confirmation");
+
+        message.setText(
+            "Hello,\n\n" +
+            "Your complaint has been successfully submitted.\n\n" +
+            "Your private tracking code is:\n" +
+            trackingCode + "\n\n" +
+            "Current Status: PENDING\n\n" +
+            "You can use this tracking code to check your " +
+            "complaint status and communicate with the administration.\n\n" +
+            "Please keep this tracking code confidential.\n\n" +
+            "Thank you,\n" +
+            "Community Reporting Team"
+        );
+
+        sender.send(message);
+
+        return true;
+    }
+    catch (MailException e)
+    {
+        System.err.println("Confirmation email failed.");
+
+        return false;
+    }
+}
 }

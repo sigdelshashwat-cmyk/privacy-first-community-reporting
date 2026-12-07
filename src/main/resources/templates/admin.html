@@ -44,6 +44,20 @@
 
         <h2>All Complaints</h2>
 
+        <!-- Message submission feedback -->
+
+        <p th:if="${messageSuccess != null}"
+           th:text="${messageSuccess}"
+           role="status"
+           style="color: green;">
+        </p>
+
+        <p th:if="${messageError != null}"
+           th:text="${messageError}"
+           role="alert"
+           style="color: red;">
+        </p>
+
         <p th:if="${#lists.isEmpty(complaints)}">
             No complaints have been submitted.
         </p>
@@ -101,6 +115,53 @@
                     </a>
 
                 </div>
+
+            </div>
+
+            <!-- Complaint conversation -->
+
+            <div class="complaint-conversation">
+
+                <h3>Complaint Conversation</h3>
+
+                <p th:if="${complaintMessages.get(complaint.id).isEmpty()}">
+                    No messages yet.
+                </p>
+
+                <div class="conversation-messages">
+
+                    <div th:each="msg : ${complaintMessages.get(complaint.id)}"
+                         class="conversation-message"
+                         th:classappend="${msg.sender == 'ADMIN' ? 'admin-message' : 'resident-message'}">
+
+                        <strong th:text="${msg.sender == 'ADMIN' ? 'Administrator' : 'Anonymous Resident'}">
+                        </strong>
+
+                        <p th:text="${msg.message}"></p>
+
+                        <small th:text="${msg.createdAt}"></small>
+
+                    </div>
+
+                </div>
+
+                <form th:action="@{/admin/complaints/{id}/messages(id=${complaint.id})}"
+                      method="post">
+
+                    <label th:for="|message-${complaint.id}|">
+                        Request Additional Information
+                    </label>
+
+                    <textarea name="message"
+                              th:id="|message-${complaint.id}|"
+                              maxlength="1000"
+                              rows="3"
+                              placeholder="Ask the resident for additional information..."
+                              required></textarea>
+
+                    <button type="submit">Send Message</button>
+
+                </form>
 
             </div>
 

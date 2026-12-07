@@ -42,3 +42,16 @@ CREATE TABLE IF NOT EXISTS photos
     REFERENCES complaints(id)
     ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS complaint_messages
+(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    complaint_id INTEGER NOT NULL,
+    sender TEXT NOT NULL
+        CHECK (sender IN ('ADMIN', 'RESIDENT')),
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+
+    FOREIGN KEY (complaint_id)
+        REFERENCES complaints(id)
+        ON DELETE CASCADE
+);
